@@ -1,6 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import { db } from "./config/db";
+import authRoutes from "./routes/auth/auth";
 
 dotenv.config();
 
@@ -8,6 +9,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use("/auth", authRoutes);
+
 
 app.get("/", (req, res) => {
     res.send("API is running");
