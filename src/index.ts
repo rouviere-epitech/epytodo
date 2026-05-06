@@ -2,6 +2,8 @@ import express from "express";
 import dotenv from "dotenv";
 import { db } from "./config/db";
 import authRoutes from "./routes/auth/auth";
+import { auth } from "./middleware/auth";
+import userRoutes from "./routes/user/user";
 
 dotenv.config();
 
@@ -10,6 +12,7 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use("/auth", authRoutes);
+app.use("/user", userRoutes);
 
 
 app.get("/", (req, res) => {
@@ -24,6 +27,10 @@ app.get("/test-db", async (req, res) => {
         console.error(error);
         res.status(500).json({ msg: "Internal server error" });
     }
+});
+
+app.get("/protected", auth, (req, res) => {
+    res.json({ msg: "You are authenticated" });
 });
 
 app.listen(PORT, () => {
