@@ -1,5 +1,8 @@
 import express from "express";
+import dotenv from "dotenv";
 import { db } from "./config/db";
+
+dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -14,8 +17,9 @@ app.get("/test-db", async (req, res) => {
     try {
         const [rows] = await db.query("SELECT 1 as test");
         res.json(rows);
-    } catch (error) {
-        res.status(500).json({ msg: "DB error", error });
+    } catch (error: unknown) {
+        console.error(error);
+        res.status(500).json({ msg: "Internal server error" });
     }
 });
 
