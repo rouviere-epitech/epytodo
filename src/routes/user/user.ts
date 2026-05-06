@@ -26,4 +26,20 @@ router.get("/", auth, async (req: AuthRequest, res) => {
     }
 });
 
+router.get("/todos", auth, async (req: AuthRequest, res) => {
+    try {
+        const userId = req.user.id;
+
+        const [rows] = await db.query(
+            "SELECT id, title, description, created_at, due_time, status FROM todo WHERE user_id = ?",
+            [userId]
+        );
+
+        res.json(rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ msg: "Internal server error" });
+    }
+});
+
 export default router;
