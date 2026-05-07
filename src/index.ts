@@ -4,6 +4,8 @@ import { db } from "./config/db";
 import authRoutes from "./routes/auth/auth";
 import { auth } from "./middleware/auth";
 import userRoutes from "./routes/user/user";
+import todosRoutes from "./routes/todos/todos";
+import { notFound } from "./middleware/notFound";
 
 dotenv.config();
 
@@ -13,6 +15,8 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use("/auth", authRoutes);
 app.use("/user", userRoutes);
+app.use("/todos", todosRoutes);
+app.use(notFound);
 
 
 app.get("/", (req, res) => {
