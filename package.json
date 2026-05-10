@@ -1,23 +1,14 @@
 {
-  "name": "g-web-200-mpl-2-1-epytodo-6",
+  "name": "epytodo",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Todo API built with Express, TypeScript and MySQL",
+  "main": "src/index.ts",
   "scripts": {
     "start": "tsx src/index.ts"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/EpitechPGE1-2025/G-WEB-200-MPL-2-1-epytodo-6.git"
-  },
-  "keywords": [],
-  "author": "",
+  "author": "William Rouviere",
   "license": "ISC",
   "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/EpitechPGE1-2025/G-WEB-200-MPL-2-1-epytodo-6/issues"
-  },
-  "homepage": "https://github.com/EpitechPGE1-2025/G-WEB-200-MPL-2-1-epytodo-6#readme",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
