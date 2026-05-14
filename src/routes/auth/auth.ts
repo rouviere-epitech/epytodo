@@ -13,7 +13,6 @@ router.post("/register", async (req, res) => {
     }
 
     try {
-        // check si user existe
         const [existing] = await db.query(
             "SELECT * FROM user WHERE email = ?",
             [email]
@@ -23,10 +22,8 @@ router.post("/register", async (req, res) => {
             return res.status(409).json({ msg: "Account already exists" });
         }
 
-        // hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // insert user
         const [result] = await db.query(
             "INSERT INTO user (email, password, name, firstname) VALUES (?, ?, ?, ?)",
             [email, hashedPassword, name, firstname]
@@ -34,7 +31,6 @@ router.post("/register", async (req, res) => {
 
         const userId = (result as any).insertId;
 
-        // create token
         const token = jwt.sign(
             { id: userId },
             process.env.SECRET as string,

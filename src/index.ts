@@ -12,6 +12,7 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use("/", authRoutes);
+app.use("/user", userRoutes);
 app.use("/users", userRoutes);
 app.use("/todos", todosRoutes);
 

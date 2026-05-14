@@ -47,8 +47,8 @@ router.get("/:id", auth, async (req: AuthRequest, res) => {
 
     try {
         const [rows] = await db.query(
-            "SELECT * FROM todo WHERE id = ? AND user_id = ?",
-            [todoId, req.user.id]
+            "SELECT * FROM todo WHERE id = ?",
+            [todoId]
         );
 
         const todos = rows as any[];
@@ -74,10 +74,9 @@ router.put("/:id", auth, async (req: AuthRequest, res) => {
     }
 
     try {
-        // vérifie ownership
         const [existingRows] = await db.query(
-            "SELECT * FROM todo WHERE id = ? AND user_id = ?",
-            [todoId, req.user.id]
+            "SELECT * FROM todo WHERE id = ?",
+            [todoId]
         );
 
         const existingTodos = existingRows as any[];
@@ -121,8 +120,8 @@ router.delete("/:id", auth, async (req: AuthRequest, res) => {
 
     try {
         const [rows] = await db.query(
-            "SELECT * FROM todo WHERE id = ? AND user_id = ?",
-            [todoId, req.user.id]
+            "SELECT * FROM todo WHERE id = ?",
+            [todoId]
         );
 
         const todos = rows as any[];
@@ -146,10 +145,7 @@ router.delete("/:id", auth, async (req: AuthRequest, res) => {
 router.get("/", auth, async (req: AuthRequest, res) => {
     try {
         const [rows] = await db.query(
-            `SELECT id, title, description, created_at, due_time, status
-             FROM todo
-             WHERE user_id = ?`,
-            [req.user.id]
+            "SELECT * FROM todo"
         );
 
         res.json(rows);
