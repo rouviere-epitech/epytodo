@@ -29,14 +29,12 @@ export const auth = (req: AuthRequest, res: Response, next: NextFunction) => {
         return res.status(401).json({ msg: "No token, authorization denied" });
 
     try {
-        const decoded = jwt.verify(token, process.env.SECRET as string) as
-            | string
-            | UserPayload;
+        const decoded = jwt.verify(token, process.env.SECRET as string);
 
-        if (typeof decoded === "string")
+        if (typeof decoded !== "object" || !("id" in decoded))
             return res.status(401).json({ msg: "Invalid token payload" });
 
-        req.user = decoded;
+        req.user = decoded as UserPayload;
 
         next();
     } catch (error) {

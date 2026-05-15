@@ -12,7 +12,7 @@ router.get("/", auth, async (req: AuthRequest, res) => {
         const userId = req.user!.id;
 
         const [users] = await db.query<User[]>(
-            "SELECT id, email, password, created_at, firstname, name FROM user WHERE id = ?",
+            "SELECT id, email, created_at, firstname, name FROM user WHERE id = ?",
             [userId],
         );
 
@@ -53,8 +53,8 @@ router.get("/:identifier", auth, async (req: AuthRequest, res) => {
     try {
         const isId = /^\d+$/.test(identifier);
         const query = isId
-            ? "SELECT id, email, password, created_at, firstname, name FROM user WHERE id = ?"
-            : "SELECT id, email, password, created_at, firstname, name FROM user WHERE email = ?";
+            ? "SELECT id, email, created_at, firstname, name FROM user WHERE id = ?"
+            : "SELECT id, email, created_at, firstname, name FROM user WHERE email = ?";
 
         const [users] = await db.query<User[]>(query, [identifier]);
 
