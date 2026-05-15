@@ -15,12 +15,15 @@ export const auth = (req: AuthRequest, res: Response, next: NextFunction) => {
     if (!header)
         return res.status(401).json({ msg: "No token, authorization denied" });
 
-    const format = header.split(" ")[0];
+    const parts = header.trim().split(/\s+/);
 
-    if (format !== "Bearer")
+    if (parts.length !== 2)
         return res.status(401).json({ msg: "Invalid token format" });
 
-    const token = header.split(" ")[1];
+    const [format, token] = parts;
+
+    if (format.toLowerCase() !== "bearer")
+        return res.status(401).json({ msg: "Invalid token format" });
 
     if (!token)
         return res.status(401).json({ msg: "No token, authorization denied" });
