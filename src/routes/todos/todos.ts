@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { db } from "../../config/db";
 import { auth, AuthRequest } from "../../middleware/auth";
+import Todo from "../../types/Todo";
+import { ResultSetHeader } from "mysql2";
 
 const router = Router();
 
@@ -12,28 +14,18 @@ router.post("/", auth, async (req: AuthRequest, res) => {
     }
 
     try {
-        const todoUserId = user_id ?? req.user.id;
+        const todoUserId = user_id ?? req.user!.id;
 
-        const [result] = await db.query(
+        const [{ insertId: todoId }] = await db.query<ResultSetHeader>(
             `INSERT INTO todo (title, description, due_time, status, user_id)
              VALUES (?, ?, ?, ?, ?)`,
-            [
-                title,
-                description,
-                due_time,
-                status || "todo",
-                todoUserId
-            ]
+            [title, description, due_time, status || "todo", todoUserId],
         );
 
-        const todoId = (result as any).insertId;
-
-        const [rows] = await db.query(
+        const [todos] = await db.query<Todo[]>(
             "SELECT * FROM todo WHERE id = ?",
-            [todoId]
+            [todoId],
         );
-
-        const todos = rows as any[];
 
         res.status(201).json(todos[0]);
     } catch (error) {
@@ -46,16 +38,13 @@ router.get("/:id", auth, async (req: AuthRequest, res) => {
     const todoId = req.params.id;
 
     try {
-        const [rows] = await db.query(
+        const [todos] = await db.query<Todo[]>(
             "SELECT * FROM todo WHERE id = ?",
-            [todoId]
+            [todoId],
         );
 
-        const todos = rows as any[];
-
-        if (todos.length === 0) {
+        if (todos.length === 0)
             return res.status(404).json({ msg: "Not found" });
-        }
 
         res.json(todos[0]);
     } catch (error) {
@@ -74,16 +63,13 @@ router.put("/:id", auth, async (req: AuthRequest, res) => {
     }
 
     try {
-        const [existingRows] = await db.query(
+        const [existingTodos] = await db.query<Todo[]>(
             "SELECT * FROM todo WHERE id = ?",
-            [todoId]
+            [todoId],
         );
 
-        const existingTodos = existingRows as any[];
-
-        if (existingTodos.length === 0) {
+        if (existingTodos.length === 0)
             return res.status(404).json({ msg: "Not found" });
-        }
 
         // update
         await db.query(
@@ -96,17 +82,15 @@ router.put("/:id", auth, async (req: AuthRequest, res) => {
                 due_time,
                 status,
                 user_id ?? existingTodos[0].user_id,
-                todoId
-            ]
+                todoId,
+            ],
         );
 
         // récupérer version updated
-        const [updatedRows] = await db.query(
+        const [updatedTodos] = await db.query<Todo[]>(
             "SELECT * FROM todo WHERE id = ?",
-            [todoId]
+            [todoId],
         );
-
-        const updatedTodos = updatedRows as any[];
 
         res.json(updatedTodos[0]);
     } catch (error) {
@@ -115,26 +99,19 @@ router.put("/:id", auth, async (req: AuthRequest, res) => {
     }
 });
 
-
 router.delete("/:id", auth, async (req: AuthRequest, res) => {
     const todoId = req.params.id;
 
     try {
-        const [rows] = await db.query(
+        const [todos] = await db.query<Todo[]>(
             "SELECT * FROM todo WHERE id = ?",
-            [todoId]
+            [todoId],
         );
 
-        const todos = rows as any[];
-
-        if (todos.length === 0) {
+        if (todos.length === 0)
             return res.status(404).json({ msg: "Not found" });
-        }
 
-        await db.query(
-            "DELETE FROM todo WHERE id = ?",
-            [todoId]
-        );
+        await db.query("DELETE FROM todo WHERE id = ?", [todoId]);
 
         res.json({ msg: `Successfully deleted record number: ${todoId}` });
     } catch (error) {
@@ -145,11 +122,9 @@ router.delete("/:id", auth, async (req: AuthRequest, res) => {
 
 router.get("/", auth, async (req: AuthRequest, res) => {
     try {
-        const [rows] = await db.query(
-            "SELECT * FROM todo"
-        );
+        const [todos] = await db.query<Todo[]>("SELECT * FROM todo");
 
-        res.json(rows);
+        res.json(todos);
     } catch (error) {
         console.error(error);
         res.status(500).json({ msg: "Internal server error" });

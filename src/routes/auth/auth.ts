@@ -2,40 +2,36 @@ import { Router } from "express";
 import { db } from "../../config/db";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import User from "../../types/User";
+import { ResultSetHeader } from "mysql2";
 
 const router = Router();
 
 router.post("/register", async (req, res) => {
     const { email, name, firstname, password } = req.body;
 
-    if (!email || !name || !firstname || !password) {
+    if (!email || !name || !firstname || !password)
         return res.status(400).json({ msg: "Bad parameter" });
-    }
 
     try {
-        const [existing] = await db.query(
+        const [existing] = await db.query<User[]>(
             "SELECT * FROM user WHERE email = ?",
-            [email]
+            [email],
         );
 
-        if ((existing as any[]).length > 0) {
+        if (existing.length > 0)
             return res.status(409).json({ msg: "Account already exists" });
-        }
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const [result] = await db.query(
+        const [{ insertId: userId }] = await db.query<ResultSetHeader>(
             "INSERT INTO user (email, password, name, firstname) VALUES (?, ?, ?, ?)",
-            [email, hashedPassword, name, firstname]
+            [email, hashedPassword, name, firstname],
         );
 
-        const userId = (result as any).insertId;
-
-        const token = jwt.sign(
-            { id: userId },
-            process.env.SECRET as string,
-            { expiresIn: "1h" }
-        );
+        const token = jwt.sign({ id: userId }, process.env.SECRET as string, {
+            expiresIn: "1h",
+        });
 
         res.json({ token });
     } catch (error) {
@@ -52,30 +48,24 @@ router.post("/login", async (req, res) => {
     }
 
     try {
-        const [rows] = await db.query(
+        const [users] = await db.query<User[]>(
             "SELECT * FROM user WHERE email = ?",
-            [email]
+            [email],
         );
 
-        const users = rows as any[];
-
-        if (users.length === 0) {
+        if (users.length === 0)
             return res.status(401).json({ msg: "Invalid Credentials" });
-        }
 
         const user = users[0];
 
         const isMatch = await bcrypt.compare(password, user.password);
 
-        if (!isMatch) {
+        if (!isMatch)
             return res.status(401).json({ msg: "Invalid Credentials" });
-        }
 
-        const token = jwt.sign(
-            { id: user.id },
-            process.env.SECRET as string,
-            { expiresIn: "1h" }
-        );
+        const token = jwt.sign({ id: user.id }, process.env.SECRET as string, {
+            expiresIn: "1h",
+        });
 
         res.json({ token });
     } catch (error) {
