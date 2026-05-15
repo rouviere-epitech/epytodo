@@ -6,6 +6,14 @@ import { ResultSetHeader } from "mysql2";
 
 const router = Router();
 
+const TODO_SELECT = `
+    SELECT id, title, description,
+        DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') as created_at,
+        DATE_FORMAT(due_time, '%Y-%m-%d %H:%i:%s') as due_time,
+        user_id, status
+    FROM todo
+`;
+
 router.post("/", auth, async (req: AuthRequest, res) => {
     const { title, description, due_time, user_id, status } = req.body;
 
@@ -22,10 +30,9 @@ router.post("/", auth, async (req: AuthRequest, res) => {
             [title, description, due_time, status || "todo", todoUserId],
         );
 
-        const [todos] = await db.query<Todo[]>(
-            "SELECT * FROM todo WHERE id = ?",
-            [todoId],
-        );
+        const [todos] = await db.query<Todo[]>(`${TODO_SELECT} WHERE id = ?`, [
+            todoId,
+        ]);
 
         res.status(201).json(todos[0]);
     } catch (error) {
@@ -36,16 +43,12 @@ router.post("/", auth, async (req: AuthRequest, res) => {
 
 router.get("/:id", auth, async (req: AuthRequest, res) => {
     const todoId = req.params.id;
-
     try {
-        const [todos] = await db.query<Todo[]>(
-            "SELECT * FROM todo WHERE id = ?",
-            [todoId],
-        );
-
+        const [todos] = await db.query<Todo[]>(`${TODO_SELECT} WHERE id = ?`, [
+            todoId,
+        ]);
         if (todos.length === 0)
             return res.status(404).json({ msg: "Not found" });
-
         res.json(todos[0]);
     } catch (error) {
         console.error(error);
@@ -64,7 +67,7 @@ router.put("/:id", auth, async (req: AuthRequest, res) => {
 
     try {
         const [existingTodos] = await db.query<Todo[]>(
-            "SELECT * FROM todo WHERE id = ?",
+            `${TODO_SELECT} WHERE id = ?`,
             [todoId],
         );
 
@@ -86,11 +89,9 @@ router.put("/:id", auth, async (req: AuthRequest, res) => {
             ],
         );
 
-        // récupérer version updated
-        const [updatedTodos] = await db.query<Todo[]>(
-            "SELECT * FROM todo WHERE id = ?",
-            [todoId],
-        );
+        const [updatedTodos] = await db.query<Todo[]>(`${TODO_SELECT} WHERE id = ?`, [
+            todoId,
+        ]);
 
         res.json(updatedTodos[0]);
     } catch (error) {
@@ -103,10 +104,9 @@ router.delete("/:id", auth, async (req: AuthRequest, res) => {
     const todoId = req.params.id;
 
     try {
-        const [todos] = await db.query<Todo[]>(
-            "SELECT * FROM todo WHERE id = ?",
-            [todoId],
-        );
+        const [todos] = await db.query<Todo[]>(`${TODO_SELECT} WHERE id = ?`, [
+            todoId,
+        ]);
 
         if (todos.length === 0)
             return res.status(404).json({ msg: "Not found" });
@@ -122,7 +122,7 @@ router.delete("/:id", auth, async (req: AuthRequest, res) => {
 
 router.get("/", auth, async (req: AuthRequest, res) => {
     try {
-        const [todos] = await db.query<Todo[]>("SELECT * FROM todo");
+        const [todos] = await db.query<Todo[]>(TODO_SELECT);
 
         res.json(todos);
     } catch (error) {

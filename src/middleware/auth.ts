@@ -18,12 +18,12 @@ export const auth = (req: AuthRequest, res: Response, next: NextFunction) => {
     const parts = header.trim().split(/\s+/);
 
     if (parts.length !== 2)
-        return res.status(401).json({ msg: "Invalid token format" });
+        return res.status(401).json({ msg: "No token, authorization denied" });
 
     const [format, token] = parts;
 
     if (format.toLowerCase() !== "bearer")
-        return res.status(401).json({ msg: "Invalid token format" });
+        return res.status(401).json({ msg: "No token, authorization denied" });
 
     if (!token)
         return res.status(401).json({ msg: "No token, authorization denied" });
@@ -32,7 +32,7 @@ export const auth = (req: AuthRequest, res: Response, next: NextFunction) => {
         const decoded = jwt.verify(token, process.env.SECRET as string);
 
         if (typeof decoded !== "object" || !("id" in decoded))
-            return res.status(401).json({ msg: "Invalid token payload" });
+            return res.status(401).json({ msg: "Token is not valid" });
 
         req.user = decoded as UserPayload;
 

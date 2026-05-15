@@ -4,8 +4,8 @@ export default interface Todo extends RowDataPacket {
     id: number;
     title: string;
     description: string;
-    created_at: Date;
-    due_time: Date;
+    created_at: string;
+    due_time: string;
     status: string;
     user_id: number;
 }
