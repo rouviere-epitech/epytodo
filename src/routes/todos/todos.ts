@@ -5,14 +5,14 @@ import { auth, AuthRequest } from "../../middleware/auth";
 const router = Router();
 
 router.post("/", auth, async (req: AuthRequest, res) => {
-    const { title, description, due_time, status } = req.body;
+    const { title, description, due_time, user_id, status } = req.body;
 
     if (!title || !description || !due_time) {
         return res.status(400).json({ msg: "Bad parameter" });
     }
 
     try {
-        const userId = req.user.id;
+        const todoUserId = user_id ?? req.user.id;
 
         const [result] = await db.query(
             `INSERT INTO todo (title, description, due_time, status, user_id)
@@ -22,7 +22,7 @@ router.post("/", auth, async (req: AuthRequest, res) => {
                 description,
                 due_time,
                 status || "todo",
-                userId
+                todoUserId
             ]
         );
 
@@ -67,7 +67,7 @@ router.get("/:id", auth, async (req: AuthRequest, res) => {
 router.put("/:id", auth, async (req: AuthRequest, res) => {
     const todoId = req.params.id;
 
-    const { title, description, due_time, status } = req.body;
+    const { title, description, due_time, user_id, status } = req.body;
 
     if (!title || !description || !due_time || !status) {
         return res.status(400).json({ msg: "Bad parameter" });
@@ -88,13 +88,14 @@ router.put("/:id", auth, async (req: AuthRequest, res) => {
         // update
         await db.query(
             `UPDATE todo
-             SET title = ?, description = ?, due_time = ?, status = ?
+             SET title = ?, description = ?, due_time = ?, status = ?, user_id = ?
              WHERE id = ?`,
             [
                 title,
                 description,
                 due_time,
                 status,
+                user_id ?? existingTodos[0].user_id,
                 todoId
             ]
         );

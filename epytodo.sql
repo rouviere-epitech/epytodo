@@ -16,7 +16,7 @@ CREATE TABLE todo (
     description TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     due_time TIMESTAMP NOT NULL,
-    status VARCHAR(255) DEFAULT 'not started',
+    status VARCHAR(255) DEFAULT 'todo',
     user_id INT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES user(id)
 );
